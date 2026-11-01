@@ -11,7 +11,7 @@ const userSchema = new Schema(
       enum : ["viewer","analyst","admin"],
       default : "viewer",
     },
-    isActive:{ type : Boolean,default : true}
+    isActive:{ type : Boolean, default : true}
   },
   { timestamps: true },
 );
@@ -26,9 +26,9 @@ userSchema.pre("save", async function () {
 });
 
 //Instance method to compare passwords
-userSchema.methods.comparePass = async (currPassword) => {
-  return bcrypt.compare(currPassword,this.password);
-}
+userSchema.methods.comparePass = function (currPassword) {
+  return bcrypt.compare(currPassword, this.password);
+};
 
 const User = model("User", userSchema);
 module.exports = { User };

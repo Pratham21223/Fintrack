@@ -26,4 +26,10 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    files: ['**/*.test.{js,jsx}', 'src/test/**/*.js', 'vitest.config.js'],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.vitest, ...globals.node },
+    },
+  },
 ])

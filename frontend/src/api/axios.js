@@ -1,6 +1,10 @@
 import axios from "axios";
 
-const API = axios.create({ baseURL: "https://fintrack-be.vercel.app/api" });
+// Relative by default so the Vite dev proxy (Docker or local) and the
+// nginx reverse proxy in production both forward requests to the backend.
+const API = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "/api",
+});
 
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");

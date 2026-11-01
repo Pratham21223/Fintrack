@@ -18,7 +18,7 @@ export default function UsersPage() {
     try {
       const response = await API.get("/users");
       setUsers(response.data.data);
-    } catch (error) {
+    } catch {
       toast.error("Failed to fetch users");
     } finally {
       setLoading(false);

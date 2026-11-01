@@ -14,9 +14,11 @@ import Environment from "./pages/architecture/Environment";
 import ErrorHandling from "./pages/ErrorHandling";
 import QuickStart from "./pages/QuickStart";
 
+const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || undefined;
+
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />

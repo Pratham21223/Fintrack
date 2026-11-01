@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const { User } = require("../models/userModel");
+const config = require("../config");
 
 const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey";
 
@@ -26,7 +27,6 @@ const registerUser = async (req, res, next) => {
       message: "User registered successfully",
       data: {
         id: newUser._id,
-        name: newUser.name,
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
@@ -57,7 +57,7 @@ const loginUser = async (req, res, next) => {
 
     //Signing JWT cookie
     const token = jwt.sign({ userId: user._id, role: user.role }, JWT_SECRET, {
-      expiresIn: "7d",
+      expiresIn: config.jwt.expiresIn,
     });
 
     res.json({

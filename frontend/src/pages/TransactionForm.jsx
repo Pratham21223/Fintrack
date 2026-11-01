@@ -38,7 +38,7 @@ export default function TransactionForm() {
         description: data.description || "",
         date: new Date(data.date).toISOString().split("T")[0],
       });
-    } catch (error) {
+    } catch {
       toast.error("Failed to fetch transaction");
       navigate("/transactions");
     } finally {

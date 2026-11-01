@@ -22,7 +22,11 @@ export default function ProjectStructure() {
       </h2>
       <CodeBlock title="backend/">{`backend/
 ├── config/
-│   └── db.js                 # MongoDB connection setup
+│   ├── index.js              # YAML config loader
+│   ├── default.yaml          # Base application settings
+│   ├── production.yaml       # Production overrides
+│   ├── db.js                 # MongoDB connection setup
+│   └── redis.js              # Redis connection setup
 ├── controllers/
 │   ├── authController.js     # Register, login, profile logic
 │   ├── transactionController.js  # CRUD for financial records
@@ -42,8 +46,19 @@ export default function ProjectStructure() {
 │   └── userRoutes.js         # /api/users/*
 ├── seeds/
 │   └── seed.js               # Database seeding script
+├── tests/
+│   ├── config/               # Config loader and connections
+│   ├── controllers/          # Controller unit tests
+│   ├── middlewares/          # Auth, RBAC, validation tests
+│   ├── models/               # Schema validation tests
+│   ├── routes/               # Supertest route tests
+│   └── utils/                # Cache, logger, error tests
 ├── utils/
-│   └── apiError.js           # Custom error class
+│   ├── apiError.js           # Custom error class
+│   ├── cache.js              # Redis cache helpers
+│   └── logger.js             # Console + file logger
+├── eslint.config.js          # ESLint configuration
+├── jest.config.js            # Jest configuration
 ├── index.js                  # App entry point
 └── package.json`}</CodeBlock>
 

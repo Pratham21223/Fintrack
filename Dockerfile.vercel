@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+
+# All-in-one FinTrack image for Vercel's Container runtime.
+#
+# Vercel routes container traffic to port 80 by default (or to the PORT
+# environment variable when set in the project). The runtime stage listens on
+# port 80 out of the box.
+#
+# MongoDB and Redis are not bundled: point MONGO_URL and REDIS_URL at managed
+# services (MongoDB Atlas / Upstash) in the Vercel project settings.
+
+FROM node:24-alpine AS frontend
+WORKDIR /app/frontend
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+FROM node:24-alpine AS docs
+WORKDIR /app/docs
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+COPY docs/package.json docs/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY docs/ ./
+RUN VITE_BASE_PATH=/docs/ npm run build
+
+FROM node:24-alpine AS backend
+WORKDIR /app/backend
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+COPY backend/package.json backend/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+COPY backend/ ./
+
+FROM node:24-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+# Vercel routes traffic to port 80 unless PORT is set in the project. Allow the
+# unprivileged node user to bind it instead of running the container as root.
+ENV PORT=80
+COPY --from=backend /app/backend ./backend
+COPY --from=frontend /app/frontend/dist ./backend/public
+COPY --from=docs /app/docs/dist ./backend/public/docs
+RUN apk add --no-cache libcap \
+  && setcap "cap_net_bind_service=+ep" "$(command -v node)" \
+  && mkdir -p /app/backend/logs \
+  && chown -R node:node /app
+USER node
+EXPOSE 80
+CMD ["node", "backend/index.js"]

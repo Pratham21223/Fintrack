@@ -42,7 +42,7 @@ export default function DashboardPage() {
       setCategoryData(transformCategoryData(categoryRes.data.data));
       setTrendData(transformTrendData(trendRes.data.data));
       setRecentTransactions(recentRes.data.data);
-    } catch (error) {
+    } catch {
       toast.error("Failed to fetch dashboard data");
     } finally {
       setLoading(false);

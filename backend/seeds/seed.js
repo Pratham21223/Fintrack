@@ -18,13 +18,13 @@ const seedDB = async () => {
     password: "admin123",
     role: "admin",
   });
-  const analyst = await User.create({
+  await User.create({
     name: "Analyst User",
     email: "analyst@test.com",
     password: "analyst123",
     role: "analyst",
   });
-  const viewer = await User.create({
+  await User.create({
     name: "Viewer User",
     email: "viewer@test.com",
     password: "viewer123",

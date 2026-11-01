@@ -60,9 +60,10 @@ export default function Environment() {
         Create a <code>.env</code> file in the <code>backend/</code> directory
         with the following variables:
       </p>
-      <CodeBlock title=".env">{`MONGO_URL=mongodb://localhost:27017/fintech
+      <CodeBlock title=".env">{`NODE_ENV=development
+MONGO_URL=mongodb://localhost:27017/fintech
 JWT_SECRET=your-secret-key-here
-PORT=3000`}</CodeBlock>
+REDIS_URL=redis://localhost:6379`}</CodeBlock>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 mt-6 mb-8">
         <table className="w-full text-[14px]">
@@ -80,6 +81,17 @@ PORT=3000`}</CodeBlock>
             </tr>
           </thead>
           <tbody>
+            <tr className="border-b border-slate-100 bg-slate-50/40">
+              <td className="px-4 py-2.5 font-mono text-[13px] text-indigo-600 font-medium">
+                NODE_ENV
+              </td>
+              <td className="px-4 py-2.5 text-slate-600">
+                Selects the YAML override file
+              </td>
+              <td className="px-4 py-2.5 font-mono text-slate-400 text-[13px]">
+                development
+              </td>
+            </tr>
             <tr className="border-b border-slate-100">
               <td className="px-4 py-2.5 font-mono text-[13px] text-indigo-600 font-medium">
                 MONGO_URL
@@ -104,18 +116,65 @@ PORT=3000`}</CodeBlock>
             </tr>
             <tr>
               <td className="px-4 py-2.5 font-mono text-[13px] text-indigo-600 font-medium">
-                PORT
+                REDIS_URL
               </td>
               <td className="px-4 py-2.5 text-slate-600">
-                Server port
+                Redis connection string (omit to disable caching)
               </td>
               <td className="px-4 py-2.5 font-mono text-slate-400 text-[13px]">
-                3000
+                —
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <h2
+        id="yaml-config"
+        className="text-2xl font-bold text-slate-900 mt-14 mb-4"
+      >
+        YAML configuration
+      </h2>
+      <p className="text-[15.5px] text-slate-600 leading-relaxed mb-4">
+        Non-secret application settings live in{" "}
+        <code>backend/config/*.yaml</code>. <code>default.yaml</code> is always
+        loaded, and the file matching{" "}
+        <code>NODE_ENV</code> overrides it when present.
+      </p>
+      <CodeBlock title="config/default.yaml">{`server:
+  port: 3000
+
+logging:
+  format: dev
+  file: logs/app.log
+  fileFormat: combined
+
+cache:
+  enabled: true
+  ttlSeconds: 60
+
+jwt:
+  expiresIn: "7d"
+
+rateLimit:
+  windowMs: 900000
+  max: 100`}</CodeBlock>
+      <CodeBlock title="config/production.yaml">{`logging:
+  format: combined`}</CodeBlock>
+      <p className="text-[15px] text-slate-600 leading-relaxed mt-4">
+        Request logs go to stdout and are also appended to{" "}
+        <code>backend/logs/app.log</code> using the configured{" "}
+        <code>logging.fileFormat</code>. Startup, MongoDB, and Redis messages use
+        the same log file.
+      </p>
+      <p className="text-[15px] text-slate-600 leading-relaxed mt-4">
+        Set <code>cache.enabled</code> to <code>false</code> to disable Redis
+        caching entirely; dashboard requests then query MongoDB directly.
+      </p>
+      <p className="text-[15px] text-slate-600 leading-relaxed mt-4">
+        Secrets and environment-specific connection strings stay in{" "}
+        <code>.env</code>.
+      </p>
 
       <h2
         id="installation"
@@ -218,6 +277,22 @@ npm install`}</CodeBlock>
               </td>
               <td className="px-4 py-2.5 text-slate-600">
                 Rate limiting to prevent abuse
+              </td>
+            </tr>
+            <tr className="border-b border-slate-100 bg-slate-50/40">
+              <td className="px-4 py-2.5 font-mono text-[13px] text-indigo-600 font-medium">
+                redis
+              </td>
+              <td className="px-4 py-2.5 text-slate-600">
+                Cache-aside storage for dashboard aggregations
+              </td>
+            </tr>
+            <tr className="border-b border-slate-100">
+              <td className="px-4 py-2.5 font-mono text-[13px] text-indigo-600 font-medium">
+                yaml
+              </td>
+              <td className="px-4 py-2.5 text-slate-600">
+                Loads application settings from YAML config files
               </td>
             </tr>
             <tr>
@@ -367,9 +442,25 @@ npm install`}</CodeBlock>
       <CodeBlock title="Production">{`npm start`}</CodeBlock>
       <p className="text-[15px] text-slate-600 leading-relaxed mt-4">
         The server starts on <code>http://localhost:3000</code> (or the port
-        specified in <code>.env</code>). All API endpoints are available under{" "}
-        <code>/api</code>.
+        specified in <code>config/default.yaml</code>). All API endpoints are
+        available under <code>/api</code>.
       </p>
+
+      <h2
+        id="testing-and-linting"
+        className="text-2xl font-bold text-slate-900 mt-14 mb-4"
+      >
+        Testing and linting
+      </h2>
+      <p className="text-[15.5px] text-slate-600 leading-relaxed mb-4">
+        The backend uses Jest and Supertest for unit, middleware, route, and
+        validation tests. The test suite does not require a running MongoDB or
+        Redis instance.
+      </p>
+      <CodeBlock title="Terminal">{`npm run lint
+npm test
+npm run test:coverage
+npm run check`}</CodeBlock>
     </div>
   );
 }

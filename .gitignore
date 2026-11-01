@@ -1,3 +1,11 @@
+# Environment files (keep .env.example committed)
+.env
+.env.*
+!.env.example
+
+# Docker local overrides
+docker-compose.override.yml
+
 # Logs
 logs
 *.log
@@ -10,9 +18,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+coverage
 *.local
 fintech-backend-plan.md
 fintech-frontend-plan-7afe20.md
+VIDEO_SHOWCASE_PLAN.md
 
 # Editor directories and files
 .vscode/*

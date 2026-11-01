@@ -1,4 +1,5 @@
 const Transaction = require("../models/transactionModel");
+const { invalidateDashboardCache } = require("../utils/cache");
 const createTransaction = async (req, res, next) => {
   try {
     const { amount, type, category, description, date } = req.body;
@@ -10,6 +11,7 @@ const createTransaction = async (req, res, next) => {
       date,
       createdBy: req.user.userId,
     });
+    await invalidateDashboardCache();
     res.status(201).json({
       success: true,
       message: "Transaction created",
@@ -108,6 +110,7 @@ const updateTransaction = async (req, res, next) => {
       return res
         .status(404)
         .json({ success: false, message: "Transaction not found" });
+    await invalidateDashboardCache();
     res.json({
       success: true,
       message: "Transaction updated",
@@ -129,6 +132,7 @@ const deleteTransaction = async (req, res, next) => {
       return res
         .status(404)
         .json({ success: false, message: "Transaction not found" });
+    await invalidateDashboardCache();
     res.json({ success: true, message: "Transaction deleted" });
   } catch (err) {
     next(err);

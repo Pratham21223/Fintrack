@@ -35,7 +35,7 @@ export default function TransactionsPage() {
       const response = await API.get("/transactions", { params });
       setTransactions(response.data.data);
       setPagination(response.data.pagination);
-    } catch (error) {
+    } catch {
       toast.error("Failed to fetch transactions");
     } finally {
       setLoading(false);
@@ -50,7 +50,7 @@ export default function TransactionsPage() {
       await API.delete(`/transactions/${id}`);
       toast.success("Transaction deleted");
       fetchTransactions();
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete transaction");
     }
   };
@@ -215,6 +215,7 @@ export default function TransactionsPage() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                           <div className="flex gap-2">
                             <button
+                              aria-label="Edit transaction"
                               onClick={() =>
                                 navigate(`/transactions/${t._id}/edit`)
                               }
@@ -223,6 +224,7 @@ export default function TransactionsPage() {
                               <Edit size={18} />
                             </button>
                             <button
+                              aria-label="Delete transaction"
                               onClick={() => handleDelete(t._id)}
                               className="text-red-600 hover:text-red-800"
                             >

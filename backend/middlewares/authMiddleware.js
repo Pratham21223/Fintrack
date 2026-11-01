@@ -24,7 +24,7 @@ const verifyToken = async (req, res, next) => {
         .status(403)
         .json({ success: false, message: "Account is deactivated" });
 
-    // Attach user info to request so downstream handlers can reuse it
+    // Attach user info to request.
     req.user = {
       userId: decoded.userId,
       role: user.role,
@@ -36,7 +36,7 @@ const verifyToken = async (req, res, next) => {
       },
     };
     next();
-  } catch (err) {
+  } catch {
     return res.status(403).json({ message: "Invalid or expired token" });
   }
 };

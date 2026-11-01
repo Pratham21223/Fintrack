@@ -3,6 +3,8 @@ import API from "../api/axios";
 
 const AuthContext = createContext();
 
+// The hook intentionally lives next to its provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -24,7 +26,7 @@ export const AuthProvider = ({ children }) => {
         try {
           const response = await API.get("/auth/profile");
           setUser(response.data.data);
-        } catch (error) {
+        } catch {
           localStorage.removeItem("token");
           localStorage.removeItem("user");
           setToken(null);
